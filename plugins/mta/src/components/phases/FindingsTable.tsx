@@ -174,16 +174,20 @@ export function FindingsTable({ issues }: { issues: MigrationIssue[] }) {
       setPages(previous => {
         const slot = inSearch ? 'searched' : 'unfiltered';
         const next = update(previous[slot]);
-        if (next === previous[slot]) {
-          return previous;
-        }
-        // A later search starts on its first page, as with a single page.
-        return inSearch
-          ? { ...previous, searched: next }
-          : { unfiltered: next, searched: { offset: 0, queryKey: '' } };
+        return next === previous[slot]
+          ? previous
+          : { ...previous, [slot]: next };
       }),
     [],
   );
+  // A changed or cleared search starts its next results on their first page.
+  const changeSearch = useCallback((value: string) => {
+    setSearch(value);
+    setPages(previous => ({
+      ...previous,
+      searched: { offset: 0, queryKey: '' },
+    }));
+  }, []);
   const offset = paginated
     ? clampPageOffset(
         page.queryKey === queryKey ? page.offset : 0,
@@ -359,7 +363,7 @@ export function FindingsTable({ issues }: { issues: MigrationIssue[] }) {
           placeholder="Filter"
           size="small"
           value={search}
-          onChange={setSearch}
+          onChange={changeSearch}
           className={styles.search}
         />
         <Table

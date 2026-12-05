@@ -509,6 +509,27 @@ describe('finding links', () => {
       expect(screen.queryByText('Finding 12')).not.toBeInTheDocument();
     });
 
+    it('starts the same search on its first page after it was cleared', () => {
+      renderTable(findings, ['/migration']);
+      search('minor');
+      nextPage();
+      search('');
+      search('minor');
+      expect(screen.getByText('Finding 1')).toBeInTheDocument();
+      expect(screen.queryByText('Finding 12')).not.toBeInTheDocument();
+    });
+
+    it('starts the same search on its first page after it was edited', () => {
+      renderTable(findings, ['/migration']);
+      search('minor');
+      nextPage();
+      // Typing a letter and deleting it again changes the search twice.
+      search('minors');
+      search('minor');
+      expect(screen.getByText('Finding 1')).toBeInTheDocument();
+      expect(screen.queryByText('Finding 12')).not.toBeInTheDocument();
+    });
+
     it('shows the first page after the page size changed in a search', () => {
       renderTable(issues(35), ['/migration']);
       nextPage();
